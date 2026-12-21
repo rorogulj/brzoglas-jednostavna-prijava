@@ -14,7 +14,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.3.1';
+  const VERSION = '1.3.2';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -26,7 +26,7 @@
     fullscreen: true,             // na prvi dodir prebaci stranicu preko cijelog zaslona
     simpleLogin: true,            // jednostavna stranica za prijavu ("Prisloni karticu")
     idleSeconds: 20,              // odjava nakon toliko sekundi bez dodira
-    doneSeconds: 4,               // odjava toliko sekundi nakon početka/kraja rada
+    doneSeconds: 6,               // odjava toliko sekundi nakon početka/kraja rada
   };
 
   // Središnji popis radnika s jednostavnim prikazom, isti za sve tablete.
@@ -271,18 +271,30 @@
   }
 
   async function openOrder(number) {
-    const card = orderCard(number);
-    if (!card) throw new Error('Nalog ' + number + ' više nije na popisu.');
-    $(SEL.orderOpen, card)?.click();
-    if (!(await waitFor(() => page() === 'logging' && readTiles().length))) throw new Error('Nalog se nije otvorio.');
-    await sleep(300);
+    // Na sporijem tabletu stranica se zna još iscrtavati, pa prvi klik propadne:
+    // pričekaj popis, klikni, i ako se nalog ne otvori, pokušaj ponovno.
+    if (!(await waitFor(() => orderCard(number), 8000))) throw new Error('Nalog ' + number + ' više nije na popisu.');
+    let opened = false;
+    for (let i = 0; i < 4 && !opened; i++) {
+      await sleep(i ? 600 : 250);
+      const card = orderCard(number);
+      if (card) $(SEL.orderOpen, card)?.click();
+      opened = !!(await waitFor(() => page() === 'logging', 4000));
+    }
+    if (!opened) throw new Error('Nalog se nije otvorio.');
+    if (!(await waitFor(() => readTiles().length, 15000))) throw new Error('Operacije naloga se nisu učitale.');
+    await sleep(500);
   }
 
   async function startTile(index) {
     const tile = readTiles()[index];
     if (!tile) throw new Error('Nema operacije za prijavu.');
-    tile.button.click();
-    const dlg = await waitFor(() => findDialog(/Stvori dnevnik/i));
+    let dlg = null;
+    for (let i = 0; i < 3 && !dlg; i++) {
+      const t = readTiles()[index];
+      if (t && !$(SEL.dialog)) t.button.click();
+      dlg = await waitFor(() => findDialog(/Stvori dnevnik/i), 5000);
+    }
     if (!dlg) throw new Error('Nije se pojavio prozor za prijavu.');
     const add = buttonByText(dlg, /^dodaj$/i);
     if (!add) throw new Error('Nema gumba "Dodaj".');
@@ -345,8 +357,12 @@
     {
       const tile = readTiles().find((t) => t.started);
       if (!tile) throw new Error('Nisi prijavljen na rad.');
-      tile.button.click();
-      const dlg = await waitFor(() => findDialog(/Zatvori dnevnik rada/i));
+      let dlg = null;
+      for (let i = 0; i < 3 && !dlg; i++) {
+        const t = readTiles().find((x) => x.started);
+        if (t && !$(SEL.dialog)) t.button.click();
+        dlg = await waitFor(() => findDialog(/Zatvori dnevnik rada/i), 5000);
+      }
       if (!dlg) throw new Error('Nije se pojavio prozor za odjavu rada.');
       await sleep(300);
       const btn = buttonByText(dlg, /odjava dnevnika rada/i);
@@ -417,7 +433,7 @@
       el('div', { class: 'pj-hello' }, 'Bok, ', el('b', {}, first)),
       el('div', { class: 'pj-top-right' },
         btn('pj-link', 'Puni prikaz', () => { fullView = true; mode = null; render(); }),
-        btn('pj-logout', 'ODJAVA', logout)));
+        btn('pj-logout', 'ODJAVA', setMode({ k: 'confirmLogout' }))));
 
     if (busy) return [top, el('div', { class: 'pj-center' }, el('div', { class: 'pj-spinner' }), el('div', { class: 'pj-big' }, 'Pričekaj…'))];
 
@@ -426,7 +442,16 @@
       return [el('div', { class: 'pj-center pj-done' },
         el('div', { class: 'pj-check' }, '✓'),
         el('div', { class: 'pj-done-text' }, mode.text),
-        el('div', { class: 'pj-big' }, 'Odjava za ' + left + ' s'))];
+        el('div', { class: 'pj-big' }, 'Odjava za ' + left + ' s'),
+        btn('pj-stay', 'OSTANI PRIJAVLJEN', () => { mode = null; logoutAt = 0; lastTouch = Date.now(); render(); }))];
+    }
+
+    if (mode?.k === 'confirmLogout') {
+      return [top, el('div', { class: 'pj-center' },
+        el('div', { class: 'pj-login-title' }, 'Želiš se odjaviti?'),
+        el('div', { class: 'pj-row pj-row-wide' },
+          btn('pj-btn pj-grey', 'NE', setMode(null)),
+          btn('pj-btn pj-red', 'DA, ODJAVI ME', logout)))];
     }
 
     if (mode?.k === 'error') {

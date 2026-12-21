@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Brzoglas – jednostavna prijava rada
 // @namespace    brzoglas-jednostavna-prijava
-// @version      1.3.1
+// @version      1.3.2
 // @description  Pojednostavljeni zaslon za prijavu i odjavu rada na PAUK radnoj stanici, samo za odabrane radnike.
 // @match        https://brzoglas.vanado.hr/*
 // @grant        none
@@ -16,7 +16,7 @@
 (function () {
   const s = document.createElement('style');
   s.id = 'pj-css';
-  s.textContent = "/* Brzoglas – jednostavna prijava rada */\nhtml.pj-active body { overflow: hidden !important; }\n\n#pj-root .pj-screen {\n  position: fixed; inset: 0; z-index: 2147483000;\n  background: #ffffff; color: #1d1d1f;\n  font-family: Roboto, Helvetica, Arial, sans-serif;\n  display: flex; flex-direction: column; align-items: stretch;\n  padding: 20px 28px 28px; box-sizing: border-box; overflow-y: auto;\n}\n#pj-root button { font-family: inherit; cursor: pointer; border: 0; }\n\n#pj-root .pj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }\n#pj-root .pj-hello { font-size: 30px; }\n#pj-root .pj-top-right { display: flex; align-items: center; gap: 12px; }\n#pj-root .pj-logout { background: #fff; color: #d93025; border: 3px solid #d93025 !important; font-size: 22px; font-weight: 700; padding: 14px 26px; border-radius: 14px; }\n#pj-root .pj-logout:active { background: #fde8e6; }\n#pj-root .pj-link { background: none; color: #4a4a68; font-size: 18px; text-decoration: underline; padding: 10px; }\n#pj-root .pj-mt { margin-top: 24px; align-self: center; font-size: 22px; }\n#pj-root .pj-h { font-size: 28px; font-weight: 500; margin: 10px 0 18px; }\n\n#pj-root .pj-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n#pj-root .pj-order {\n  background: #2b62d9; color: #fff; text-align: left; border-radius: 18px;\n  padding: 28px 26px; min-height: 150px; box-shadow: 0 4px 12px rgba(0,0,0,.15);\n  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;\n}\n#pj-root .pj-order:active { transform: scale(.98); background: #1f4fb8; }\n#pj-root .pj-order-title { font-size: 32px; font-weight: 700; line-height: 1.15; text-transform: uppercase; }\n#pj-root .pj-order-meta { font-size: 18px; opacity: .85; margin-top: 12px; }\n#pj-root .pj-job { background: #f4f5f7; border-radius: 18px; padding: 24px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }\n#pj-root .pj-job .pj-order-meta { color: #555; opacity: 1; }\n\n#pj-root .pj-status { font-size: 34px; text-align: center; margin: 20px 0 28px; color: #555; }\n#pj-root .pj-status.pj-green { color: #1b7f3a; }\n#pj-root .pj-btn { font-size: 34px; font-weight: 700; border-radius: 18px; padding: 34px 20px; color: #fff; flex: 1; }\n#pj-root .pj-wide { width: 100%; flex: none; }\n#pj-root .pj-red { background: #d93025; }\n#pj-root .pj-green-btn { background: #1b9e4b; }\n#pj-root .pj-grey { background: #8a8a99; flex: 0 0 30%; }\n#pj-root .pj-btn:active { filter: brightness(.9); }\n#pj-root .pj-row { display: flex; gap: 18px; margin-top: 26px; }\n\n#pj-root .pj-qty { display: flex; align-items: center; justify-content: center; gap: 30px; }\n#pj-root .pj-qbtn { width: 130px; height: 130px; border-radius: 50%; background: #2b2b3a; color: #fff; font-size: 70px; line-height: 1; }\n#pj-root .pj-qval { font-size: 90px; font-weight: 700; min-width: 180px; text-align: center; }\n\n#pj-root .pj-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }\n#pj-root .pj-big { font-size: 32px; }\n#pj-root .pj-spinner { width: 80px; height: 80px; border: 10px solid #ccd; border-top-color: #2b62d9; border-radius: 50%; animation: pj-spin 1s linear infinite; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n#pj-root .pj-flash {\n  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);\n  background: #333; color: #fff; font-size: 30px; font-weight: 700;\n  padding: 22px 36px; border-radius: 16px; max-width: 90vw; text-align: center;\n}\n#pj-root .pj-flash-ok { background: #1b9e4b; }\n#pj-root .pj-flash-err { background: #d93025; font-size: 24px; }\n\n#pj-root .pj-back {\n  position: fixed; right: 16px; bottom: 16px; z-index: 2147483000;\n  background: #2b62d9; color: #fff; font-size: 18px; font-weight: 700;\n  padding: 14px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.25);\n}\n\n/* v1.0 */\n#pj-root .pj-blue { background: #2b62d9; }\n#pj-root .pj-row-wide { width: 100%; max-width: 900px; }\n#pj-root .pj-pageno { align-self: center; font-size: 22px; color: #555; flex: 0 0 auto; }\n#pj-root .pj-done { background: #1b9e4b; color: #fff; margin: -20px -28px 0; padding: 28px; }\n#pj-root .pj-done + .pj-foot { background: #1b9e4b; margin: 0 -28px -28px; padding: 0 28px 28px; }\n#pj-root .pj-check { font-size: 160px; line-height: 1; font-weight: 700; }\n#pj-root .pj-done-text { font-size: 56px; font-weight: 800; text-align: center; }\n#pj-root .pj-err-title { font-size: 48px; font-weight: 800; color: #d93025; }\n#pj-root .pj-center .pj-big { text-align: center; }\n#pj-root .pj-foot { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }\n#pj-root .pj-count { font-size: 24px; font-weight: 700; color: #d93025; }\n#pj-root .pj-ver { margin-left: auto; font-size: 13px; color: #999; }\n#pj-root .pj-note { font-size: 24px; font-weight: 600; color: #b3261e; margin: -6px 0 18px; }\n#pj-root .pj-gap { margin-top: 18px; }\n\n/* postavke */\n#pj-settings { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: Roboto, Helvetica, Arial, sans-serif; }\n#pj-settings .pj-set-box { background: #fff; color: #1d1d1f; border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; }\n#pj-settings h2 { font-size: 22px; margin: 0 0 10px; }\n#pj-settings p { font-size: 16px; margin: 0 0 10px; }\n#pj-settings .pj-set-hint { color: #555; }\n#pj-settings .pj-set-ta { width: 100%; min-height: 180px; font-size: 18px; padding: 10px; box-sizing: border-box; }\n#pj-settings label { display: block; font-size: 18px; margin: 14px 0; }\n#pj-settings input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }\n#pj-settings .pj-set-num { width: 5em; font-size: 18px; padding: 4px; }\n#pj-settings .pj-set-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }\n#pj-settings button { font-size: 20px; font-weight: 700; padding: 14px 26px; border-radius: 12px; border: 0; cursor: pointer; }\n#pj-settings .pj-set-save { background: #2b62d9; color: #fff; }\n#pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }\n\n#pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }\n\n/* prijava karticom */\nhtml.pj-login-active body { overflow: hidden !important; }\n#pj-root .pj-login .pj-card { width: 260px; height: 165px; border-radius: 20px; background: #2b62d9; position: relative; box-shadow: 0 10px 30px rgba(43,98,217,.35); margin-bottom: 20px; }\n#pj-root .pj-login .pj-card-chip { position: absolute; left: 28px; top: 58px; width: 56px; height: 44px; border-radius: 8px; background: #ffd666; }\n#pj-root .pj-login .pj-card-waves { position: absolute; right: 26px; top: 44px; color: #fff; font-size: 56px; font-weight: 700; letter-spacing: -6px; }\n#pj-root .pj-login-title { font-size: 64px; font-weight: 800; text-align: center; line-height: 1.05; }\n#pj-root .pj-login-msg { margin-top: 18px; font-size: 26px; font-weight: 700; color: #d93025; text-align: center; }\n#pj-root .pj-login-manual { background: #e3e3e8; color: #1d1d1f; font-size: 20px; font-weight: 600; padding: 16px 24px; border-radius: 12px; }\n#pj-root .pj-notice { background: #1b9e4b; color: #fff; font-size: 34px; font-weight: 800; text-align: center; padding: 22px; border-radius: 18px; margin-bottom: 18px; }\n";
+  s.textContent = "/* Brzoglas – jednostavna prijava rada */\nhtml.pj-active body { overflow: hidden !important; }\n\n#pj-root .pj-screen {\n  position: fixed; inset: 0; z-index: 2147483000;\n  background: #ffffff; color: #1d1d1f;\n  font-family: Roboto, Helvetica, Arial, sans-serif;\n  display: flex; flex-direction: column; align-items: stretch;\n  padding: 20px 28px 28px; box-sizing: border-box; overflow-y: auto;\n}\n#pj-root button { font-family: inherit; cursor: pointer; border: 0; }\n\n#pj-root .pj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }\n#pj-root .pj-hello { font-size: 30px; }\n#pj-root .pj-top-right { display: flex; align-items: center; gap: 12px; }\n#pj-root .pj-logout { background: #fff; color: #d93025; border: 3px solid #d93025 !important; font-size: 22px; font-weight: 700; padding: 14px 26px; border-radius: 14px; }\n#pj-root .pj-logout:active { background: #fde8e6; }\n#pj-root .pj-link { background: none; color: #4a4a68; font-size: 18px; text-decoration: underline; padding: 10px; }\n#pj-root .pj-mt { margin-top: 24px; align-self: center; font-size: 22px; }\n#pj-root .pj-h { font-size: 28px; font-weight: 500; margin: 10px 0 18px; }\n\n#pj-root .pj-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n#pj-root .pj-order {\n  background: #2b62d9; color: #fff; text-align: left; border-radius: 18px;\n  padding: 28px 26px; min-height: 150px; box-shadow: 0 4px 12px rgba(0,0,0,.15);\n  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;\n}\n#pj-root .pj-order:active { transform: scale(.98); background: #1f4fb8; }\n#pj-root .pj-order-title { font-size: 32px; font-weight: 700; line-height: 1.15; text-transform: uppercase; }\n#pj-root .pj-order-meta { font-size: 18px; opacity: .85; margin-top: 12px; }\n#pj-root .pj-job { background: #f4f5f7; border-radius: 18px; padding: 24px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }\n#pj-root .pj-job .pj-order-meta { color: #555; opacity: 1; }\n\n#pj-root .pj-status { font-size: 34px; text-align: center; margin: 20px 0 28px; color: #555; }\n#pj-root .pj-status.pj-green { color: #1b7f3a; }\n#pj-root .pj-btn { font-size: 34px; font-weight: 700; border-radius: 18px; padding: 34px 20px; color: #fff; flex: 1; }\n#pj-root .pj-wide { width: 100%; flex: none; }\n#pj-root .pj-red { background: #d93025; }\n#pj-root .pj-green-btn { background: #1b9e4b; }\n#pj-root .pj-grey { background: #8a8a99; flex: 0 0 30%; }\n#pj-root .pj-btn:active { filter: brightness(.9); }\n#pj-root .pj-row { display: flex; gap: 18px; margin-top: 26px; }\n\n#pj-root .pj-qty { display: flex; align-items: center; justify-content: center; gap: 30px; }\n#pj-root .pj-qbtn { width: 130px; height: 130px; border-radius: 50%; background: #2b2b3a; color: #fff; font-size: 70px; line-height: 1; }\n#pj-root .pj-qval { font-size: 90px; font-weight: 700; min-width: 180px; text-align: center; }\n\n#pj-root .pj-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }\n#pj-root .pj-big { font-size: 32px; }\n#pj-root .pj-spinner { width: 80px; height: 80px; border: 10px solid #ccd; border-top-color: #2b62d9; border-radius: 50%; animation: pj-spin 1s linear infinite; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n#pj-root .pj-flash {\n  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);\n  background: #333; color: #fff; font-size: 30px; font-weight: 700;\n  padding: 22px 36px; border-radius: 16px; max-width: 90vw; text-align: center;\n}\n#pj-root .pj-flash-ok { background: #1b9e4b; }\n#pj-root .pj-flash-err { background: #d93025; font-size: 24px; }\n\n#pj-root .pj-back {\n  position: fixed; right: 16px; bottom: 16px; z-index: 2147483000;\n  background: #2b62d9; color: #fff; font-size: 18px; font-weight: 700;\n  padding: 14px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.25);\n}\n\n/* v1.0 */\n#pj-root .pj-blue { background: #2b62d9; }\n#pj-root .pj-row-wide { width: 100%; max-width: 900px; }\n#pj-root .pj-pageno { align-self: center; font-size: 22px; color: #555; flex: 0 0 auto; }\n#pj-root .pj-done { background: #1b9e4b; color: #fff; margin: -20px -28px 0; padding: 28px; }\n#pj-root .pj-done + .pj-foot { background: #1b9e4b; margin: 0 -28px -28px; padding: 0 28px 28px; }\n#pj-root .pj-check { font-size: 160px; line-height: 1; font-weight: 700; }\n#pj-root .pj-done-text { font-size: 56px; font-weight: 800; text-align: center; }\n#pj-root .pj-err-title { font-size: 48px; font-weight: 800; color: #d93025; }\n#pj-root .pj-center .pj-big { text-align: center; }\n#pj-root .pj-foot { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }\n#pj-root .pj-count { font-size: 24px; font-weight: 700; color: #d93025; }\n#pj-root .pj-ver { margin-left: auto; font-size: 13px; color: #999; }\n#pj-root .pj-note { font-size: 24px; font-weight: 600; color: #b3261e; margin: -6px 0 18px; }\n#pj-root .pj-gap { margin-top: 18px; }\n\n/* postavke */\n#pj-settings { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: Roboto, Helvetica, Arial, sans-serif; }\n#pj-settings .pj-set-box { background: #fff; color: #1d1d1f; border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; }\n#pj-settings h2 { font-size: 22px; margin: 0 0 10px; }\n#pj-settings p { font-size: 16px; margin: 0 0 10px; }\n#pj-settings .pj-set-hint { color: #555; }\n#pj-settings .pj-set-ta { width: 100%; min-height: 180px; font-size: 18px; padding: 10px; box-sizing: border-box; }\n#pj-settings label { display: block; font-size: 18px; margin: 14px 0; }\n#pj-settings input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }\n#pj-settings .pj-set-num { width: 5em; font-size: 18px; padding: 4px; }\n#pj-settings .pj-set-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }\n#pj-settings button { font-size: 20px; font-weight: 700; padding: 14px 26px; border-radius: 12px; border: 0; cursor: pointer; }\n#pj-settings .pj-set-save { background: #2b62d9; color: #fff; }\n#pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }\n\n#pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }\n\n/* prijava karticom */\nhtml.pj-login-active body { overflow: hidden !important; }\n#pj-root .pj-login .pj-card { width: 260px; height: 165px; border-radius: 20px; background: #2b62d9; position: relative; box-shadow: 0 10px 30px rgba(43,98,217,.35); margin-bottom: 20px; }\n#pj-root .pj-login .pj-card-chip { position: absolute; left: 28px; top: 58px; width: 56px; height: 44px; border-radius: 8px; background: #ffd666; }\n#pj-root .pj-login .pj-card-waves { position: absolute; right: 26px; top: 44px; color: #fff; font-size: 56px; font-weight: 700; letter-spacing: -6px; }\n#pj-root .pj-login-title { font-size: 64px; font-weight: 800; text-align: center; line-height: 1.05; }\n#pj-root .pj-login-msg { margin-top: 18px; font-size: 26px; font-weight: 700; color: #d93025; text-align: center; }\n#pj-root .pj-login-manual { background: #e3e3e8; color: #1d1d1f; font-size: 20px; font-weight: 600; padding: 16px 24px; border-radius: 12px; }\n#pj-root .pj-notice { background: #1b9e4b; color: #fff; font-size: 34px; font-weight: 800; text-align: center; padding: 22px; border-radius: 18px; margin-bottom: 18px; }\n#pj-root .pj-stay { margin-top: 28px; background: #fff; color: #14713a; font-size: 30px; font-weight: 800; padding: 26px 40px; border-radius: 18px; }\n";
   document.head.appendChild(s);
 })();
 
@@ -36,7 +36,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.3.1';
+  const VERSION = '1.3.2';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -48,7 +48,7 @@
     fullscreen: true,             // na prvi dodir prebaci stranicu preko cijelog zaslona
     simpleLogin: true,            // jednostavna stranica za prijavu ("Prisloni karticu")
     idleSeconds: 20,              // odjava nakon toliko sekundi bez dodira
-    doneSeconds: 4,               // odjava toliko sekundi nakon početka/kraja rada
+    doneSeconds: 6,               // odjava toliko sekundi nakon početka/kraja rada
   };
 
   // Središnji popis radnika s jednostavnim prikazom, isti za sve tablete.
@@ -293,18 +293,30 @@
   }
 
   async function openOrder(number) {
-    const card = orderCard(number);
-    if (!card) throw new Error('Nalog ' + number + ' više nije na popisu.');
-    $(SEL.orderOpen, card)?.click();
-    if (!(await waitFor(() => page() === 'logging' && readTiles().length))) throw new Error('Nalog se nije otvorio.');
-    await sleep(300);
+    // Na sporijem tabletu stranica se zna još iscrtavati, pa prvi klik propadne:
+    // pričekaj popis, klikni, i ako se nalog ne otvori, pokušaj ponovno.
+    if (!(await waitFor(() => orderCard(number), 8000))) throw new Error('Nalog ' + number + ' više nije na popisu.');
+    let opened = false;
+    for (let i = 0; i < 4 && !opened; i++) {
+      await sleep(i ? 600 : 250);
+      const card = orderCard(number);
+      if (card) $(SEL.orderOpen, card)?.click();
+      opened = !!(await waitFor(() => page() === 'logging', 4000));
+    }
+    if (!opened) throw new Error('Nalog se nije otvorio.');
+    if (!(await waitFor(() => readTiles().length, 15000))) throw new Error('Operacije naloga se nisu učitale.');
+    await sleep(500);
   }
 
   async function startTile(index) {
     const tile = readTiles()[index];
     if (!tile) throw new Error('Nema operacije za prijavu.');
-    tile.button.click();
-    const dlg = await waitFor(() => findDialog(/Stvori dnevnik/i));
+    let dlg = null;
+    for (let i = 0; i < 3 && !dlg; i++) {
+      const t = readTiles()[index];
+      if (t && !$(SEL.dialog)) t.button.click();
+      dlg = await waitFor(() => findDialog(/Stvori dnevnik/i), 5000);
+    }
     if (!dlg) throw new Error('Nije se pojavio prozor za prijavu.');
     const add = buttonByText(dlg, /^dodaj$/i);
     if (!add) throw new Error('Nema gumba "Dodaj".');
@@ -367,8 +379,12 @@
     {
       const tile = readTiles().find((t) => t.started);
       if (!tile) throw new Error('Nisi prijavljen na rad.');
-      tile.button.click();
-      const dlg = await waitFor(() => findDialog(/Zatvori dnevnik rada/i));
+      let dlg = null;
+      for (let i = 0; i < 3 && !dlg; i++) {
+        const t = readTiles().find((x) => x.started);
+        if (t && !$(SEL.dialog)) t.button.click();
+        dlg = await waitFor(() => findDialog(/Zatvori dnevnik rada/i), 5000);
+      }
       if (!dlg) throw new Error('Nije se pojavio prozor za odjavu rada.');
       await sleep(300);
       const btn = buttonByText(dlg, /odjava dnevnika rada/i);
@@ -439,7 +455,7 @@
       el('div', { class: 'pj-hello' }, 'Bok, ', el('b', {}, first)),
       el('div', { class: 'pj-top-right' },
         btn('pj-link', 'Puni prikaz', () => { fullView = true; mode = null; render(); }),
-        btn('pj-logout', 'ODJAVA', logout)));
+        btn('pj-logout', 'ODJAVA', setMode({ k: 'confirmLogout' }))));
 
     if (busy) return [top, el('div', { class: 'pj-center' }, el('div', { class: 'pj-spinner' }), el('div', { class: 'pj-big' }, 'Pričekaj…'))];
 
@@ -448,7 +464,16 @@
       return [el('div', { class: 'pj-center pj-done' },
         el('div', { class: 'pj-check' }, '✓'),
         el('div', { class: 'pj-done-text' }, mode.text),
-        el('div', { class: 'pj-big' }, 'Odjava za ' + left + ' s'))];
+        el('div', { class: 'pj-big' }, 'Odjava za ' + left + ' s'),
+        btn('pj-stay', 'OSTANI PRIJAVLJEN', () => { mode = null; logoutAt = 0; lastTouch = Date.now(); render(); }))];
+    }
+
+    if (mode?.k === 'confirmLogout') {
+      return [top, el('div', { class: 'pj-center' },
+        el('div', { class: 'pj-login-title' }, 'Želiš se odjaviti?'),
+        el('div', { class: 'pj-row pj-row-wide' },
+          btn('pj-btn pj-grey', 'NE', setMode(null)),
+          btn('pj-btn pj-red', 'DA, ODJAVI ME', logout)))];
     }
 
     if (mode?.k === 'error') {
