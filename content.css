@@ -3,7 +3,7 @@ html.pj-active body { overflow: hidden !important; }
 
 #pj-root .pj-screen {
   position: fixed; inset: 0; z-index: 2147483000;
-  background: #f4f5f7; color: #1d1d1f;
+  background: #2b2d31; color: #f2f2f2;
   font-family: Roboto, Helvetica, Arial, sans-serif;
   display: flex; flex-direction: column; align-items: stretch;
   padding: 20px 28px 28px; box-sizing: border-box; overflow-y: auto;
@@ -94,3 +94,14 @@ html.pj-active body { overflow: hidden !important; }
 #pj-settings button { font-size: 20px; font-weight: 700; padding: 14px 26px; border-radius: 12px; border: 0; cursor: pointer; }
 #pj-settings .pj-set-save { background: #2b62d9; color: #fff; }
 #pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }
+
+/* tamna pozadina */
+#pj-root .pj-link { color: #c9cbd3; }
+#pj-root .pj-status { color: #c9cbd3; }
+#pj-root .pj-status.pj-green { color: #5fd98a; }
+#pj-root .pj-job { color: #1d1d1f; }
+#pj-root .pj-pageno { color: #c9cbd3; }
+#pj-root .pj-note { color: #ff9c94; }
+#pj-root .pj-count { color: #ff9c94; }
+#pj-root .pj-err-title { color: #ff7a70; }
+#pj-root .pj-qbtn { background: #50535c; }
