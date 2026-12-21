@@ -6,14 +6,15 @@
  * Dodatak ne mijenja stranicu Vanada; samo "klika umjesto radnika" isti tok:
  *   nalog -> pločica operacije -> "Stvori dnevnik" -> Dodaj      (početak rada)
  *   pločica operacije -> "Zatvori dnevnik rada" -> Odjava        (kraj rada)
- * Nakon svake radnje i nakon 20 s bez dodira radnik se automatski odjavljuje.
+ * Nakon početka rada i nakon 20 s bez dodira radnik se automatski odjavljuje.
+ * Nakon kraja rada ostaje prijavljen na popisu poslova.
  */
 (function () {
   'use strict';
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.3.1';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -92,6 +93,7 @@
   let lastUser = '';
   let lastKey = '';
   let settingsOpen = false;
+  let notice = null;       // kratka zelena poruka na popisu poslova {text, until}
   let loginManual = false; // na stranici za prijavu zatražena obična prijava lozinkom
   let loginManualAt = 0;
 
@@ -326,7 +328,11 @@
     busy = true; mode = null; render();
     try {
       await endTile();
-      done('RAD ZAVRŠEN');
+      // nakon kraja rada radnik ostaje prijavljen i vraća se na popis poslova
+      goBack();
+      await waitFor(() => page() === 'list', 4000);
+      notice = { text: 'RAD ZAVRŠEN', until: Date.now() + 5000 };
+      lastTouch = Date.now();
     } catch (e) {
       await fail(e);
     } finally {
@@ -456,8 +462,9 @@
             el('div', { class: 'pj-pageno' }, 'Stranica ' + ($(SEL.currentPage)?.textContent.trim() || '')),
             next && !next.disabled ? btn('pj-btn pj-grey', 'JOŠ POSLOVA ›', () => next.click()) : null)
         : null;
-      if (!orders.length) return [top, el('div', { class: 'pj-center pj-big' }, 'Nema naloga za tebe.'), pager];
-      return [top,
+      const note = notice && notice.until > Date.now() ? el('div', { class: 'pj-notice' }, '✓ ' + notice.text) : null;
+      if (!orders.length) return [top, note, el('div', { class: 'pj-center pj-big' }, 'Nema naloga za tebe.'), pager];
+      return [top, note,
         el('div', { class: 'pj-h' }, 'Dodirni posao koji počinješ:'),
         el('div', { class: 'pj-orders' }, orders.map((o) =>
           el('button', { class: 'pj-order', 'data-act': act(setMode({ k: 'confirmStart', order: o })) },
@@ -624,7 +631,7 @@
   function stateKey() {
     const tiles = readTiles().map((t) => t.started + t.startedAt + t.name).join(',');
     return [location.pathname, currentUser(), readOrders().map((o) => o.number).join(','), $(SEL.currentPage)?.textContent,
-      tiles, busy, fullView, configured, simpleLoginOn(), loginManual, loginForm() ? loginMessage() : '', isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
+      tiles, busy, fullView, configured, !!(notice && notice.until > Date.now()), simpleLoginOn(), loginManual, loginForm() ? loginMessage() : '', isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
   }
 
   function tick() {
