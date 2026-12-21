@@ -1,18 +1,16 @@
 // ==UserScript==
 // @name         Brzoglas – jednostavna prijava rada
 // @namespace    brzoglas-jednostavna-prijava
-// @version      1.2.3
+// @version      1.2.4
 // @description  Pojednostavljeni zaslon za prijavu i odjavu rada na PAUK radnoj stanici, samo za odabrane radnike.
 // @match        https://brzoglas.vanado.hr/*
-// @grant        GM_getValue
-// @grant        GM_setValue
-// @grant        GM_registerMenuCommand
+// @grant        none
 // @run-at       document-idle
 // @downloadURL  https://raw.githubusercontent.com/rorogulj/brzoglas-jednostavna-prijava/main/brzoglas-jednostavna-prijava.user.js
 // @updateURL    https://raw.githubusercontent.com/rorogulj/brzoglas-jednostavna-prijava/main/brzoglas-jednostavna-prijava.user.js
 // ==/UserScript==
-// Postavke (popis radnika, full screen, vrijeme odjave): Violentmonkey izbornik -> "Brzoglas postavke",
-// ili dodaj #pj-postavke na kraj adrese stranice. Spremaju se na tabletu i ažuriranje ih ne briše.
+// Postavke (dodatni radnici, full screen, vrijeme odjave): dodaj #pj-postavke na kraj adrese stranice.
+// Spremaju se na tabletu i ažuriranje ih ne briše.
 // Ova se datoteka slaže skriptom build.py; uređuju se content.js i content.css.
 
 (function () {
@@ -37,11 +35,11 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.3';
+  const VERSION = '1.2.4';
 
   // ---------------- Postavke ----------------
-  // Postavke se NE uređuju ovdje, nego na tabletu: Violentmonkey izbornik ->
-  // "Brzoglas postavke", ili dodavanjem #pj-postavke na kraj adrese stranice.
+  // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
+  // na kraj adrese stranice.
   // Spremaju se na tabletu, pa ih ažuriranje skripte ne briše.
   const DEFAULT_CONFIG = {
     workers: [],                  // puno ime ili korisničko ime (npr. 'iprezime')

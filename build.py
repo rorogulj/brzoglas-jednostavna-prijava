@@ -15,15 +15,13 @@ header = f"""// ==UserScript==
 // @version      {version}
 // @description  Pojednostavljeni zaslon za prijavu i odjavu rada na PAUK radnoj stanici, samo za odabrane radnike.
 // @match        https://brzoglas.vanado.hr/*
-// @grant        GM_getValue
-// @grant        GM_setValue
-// @grant        GM_registerMenuCommand
+// @grant        none
 // @run-at       document-idle
 // @downloadURL  {RAW}
 // @updateURL    {RAW}
 // ==/UserScript==
-// Postavke (popis radnika, full screen, vrijeme odjave): Violentmonkey izbornik -> "Brzoglas postavke",
-// ili dodaj #pj-postavke na kraj adrese stranice. Spremaju se na tabletu i ažuriranje ih ne briše.
+// Postavke (dodatni radnici, full screen, vrijeme odjave): dodaj #pj-postavke na kraj adrese stranice.
+// Spremaju se na tabletu i ažuriranje ih ne briše.
 // Ova se datoteka slaže skriptom build.py; uređuju se content.js i content.css.
 
 """

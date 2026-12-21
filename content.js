@@ -13,11 +13,11 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.3';
+  const VERSION = '1.2.4';
 
   // ---------------- Postavke ----------------
-  // Postavke se NE uređuju ovdje, nego na tabletu: Violentmonkey izbornik ->
-  // "Brzoglas postavke", ili dodavanjem #pj-postavke na kraj adrese stranice.
+  // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
+  // na kraj adrese stranice.
   // Spremaju se na tabletu, pa ih ažuriranje skripte ne briše.
   const DEFAULT_CONFIG = {
     workers: [],                  // puno ime ili korisničko ime (npr. 'iprezime')

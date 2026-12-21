@@ -7,7 +7,7 @@ Skripta za preglednik koja preko PAUK radne stanice (`brzoglas.vanado.hr/work-st
 1. Instaliraj **Firefox** i u njemu dodatak **Violentmonkey** (addons.mozilla.org).
 2. U Firefoxu otvori ovu adresu i potvrdi instalaciju:
    <https://raw.githubusercontent.com/rorogulj/brzoglas-jednostavna-prijava/main/brzoglas-jednostavna-prijava.user.js>
-3. Otvori radnu stanicu, prijavi se, pa otvori postavke: Violentmonkey izbornik → **Brzoglas postavke**, ili dodaj `#pj-postavke` na kraj adrese stranice. Upiši radnike koji dobivaju jednostavni prikaz (puno ime ili korisničko ime, jedan po retku) i spremi.
+3. Otvori radnu stanicu, prijavi se, pa po potrebi otvori postavke dodavanjem `#pj-postavke` na kraj adrese stranice. Središnji popis radnika je u skripti (kao otisci imena, `otisak.py`); u postavkama se mogu dodati radnici samo za taj tablet.
 
 ## Ažuriranje
 
