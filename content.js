@@ -14,7 +14,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.3.2';
+  const VERSION = '1.3.3';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -431,8 +431,8 @@
     const first = user.split(' ')[0];
     const top = el('div', { class: 'pj-top' },
       el('div', { class: 'pj-hello' }, 'Bok, ', el('b', {}, first)),
+      btn('pj-link', 'Puni prikaz', () => { fullView = true; mode = null; render(); }),
       el('div', { class: 'pj-top-right' },
-        btn('pj-link', 'Puni prikaz', () => { fullView = true; mode = null; render(); }),
         btn('pj-logout', 'ODJAVA', setMode({ k: 'confirmLogout' }))));
 
     if (busy) return [top, el('div', { class: 'pj-center' }, el('div', { class: 'pj-spinner' }), el('div', { class: 'pj-big' }, 'Pričekaj…'))];
