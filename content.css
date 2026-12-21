@@ -105,3 +105,4 @@ html.pj-active body { overflow: hidden !important; }
 #pj-root .pj-count { color: #ff9c94; }
 #pj-root .pj-err-title { color: #ff7a70; }
 #pj-root .pj-qbtn { background: #50535c; }
+#pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }

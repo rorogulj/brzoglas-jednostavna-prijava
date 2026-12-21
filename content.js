@@ -13,7 +13,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.1';
+  const VERSION = '1.2.2';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: Violentmonkey izbornik ->
@@ -64,8 +64,10 @@
     else if (hasExt) await browser.storage.local.set(c);
     else localStorage.setItem('pj-config', JSON.stringify(c));
   }
+  let configured = false; // jesu li postavke ikad spremljene na ovom uređaju
   async function loadConfig() {
     const c = await readStore();
+    configured = Array.isArray(c.workers) || typeof c.allWorkers === 'boolean';
     const out = { ...DEFAULT_CONFIG };
     if (Array.isArray(c.workers)) out.workers = c.workers;
     for (const k of ['allWorkers', 'fullscreen']) if (typeof c[k] === 'boolean') out[k] = c[k];
@@ -481,7 +483,10 @@
   function openSettings() {
     if (settingsOpen) return;
     settingsOpen = true;
-    const ta = el('textarea', { class: 'pj-set-ta', value: config.workers.join('\n'), placeholder: 'Ime Prezime ili korisničko ime, jedno po retku' });
+    const me = currentUserInfo();
+    // prvo postavljanje: ponudi trenutno prijavljenog korisnika
+    const initial = config.workers.length || configured ? config.workers : [me.fullName || me.username].filter(Boolean);
+    const ta = el('textarea', { class: 'pj-set-ta', value: initial.join('\n'), placeholder: 'Ime Prezime ili korisničko ime, jedno po retku' });
     const all = el('input', { type: 'checkbox', checked: config.allWorkers });
     const fs = el('input', { type: 'checkbox', checked: config.fullscreen });
     const idle = el('input', { type: 'number', min: '5', max: '600', value: String(config.idleSeconds), class: 'pj-set-num' });
@@ -524,7 +529,9 @@
     const r = ensureRoot();
     actions = new Map();
     if (!on) {
-      r.replaceChildren(fullView && isSimpleUser(user) ? btn('pj-back', 'Jednostavni prikaz', () => { fullView = false; lastTouch = Date.now(); render(); }) : '');
+      if (fullView && isSimpleUser(user)) r.replaceChildren(btn('pj-back', 'Jednostavni prikaz', () => { fullView = false; lastTouch = Date.now(); render(); }));
+      else if (user && !configured && page() !== 'other') r.replaceChildren(btn('pj-setup', 'Jednostavni prikaz još nije postavljen. Dodirni za postavke.', openSettings)); // prvo pokretanje
+      else r.replaceChildren('');
       return;
     }
     const nodes = view(user);
@@ -540,7 +547,7 @@
   function stateKey() {
     const tiles = readTiles().map((t) => t.started + t.startedAt + t.name).join(',');
     return [location.pathname, currentUser(), readOrders().map((o) => o.number).join(','), $(SEL.currentPage)?.textContent,
-      tiles, busy, fullView, JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
+      tiles, busy, fullView, configured, JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
   }
 
   function tick() {
@@ -560,6 +567,7 @@
   // pa se uključuje na prvi dodir (i ponovno nakon izlaska).
   function enterFullscreen() {
     if (!config.fullscreen || document.fullscreenElement) return;
+    if (!document.documentElement.classList.contains('pj-active')) return; // samo u jednostavnom prikazu
     const de = document.documentElement;
     const req = de.requestFullscreen || de.webkitRequestFullscreen;
     if (req) {
