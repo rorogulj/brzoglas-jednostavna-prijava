@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Brzoglas – jednostavna prijava rada
 // @namespace    brzoglas-jednostavna-prijava
-// @version      1.2.2
+// @version      1.2.3
 // @description  Pojednostavljeni zaslon za prijavu i odjavu rada na PAUK radnoj stanici, samo za odabrane radnike.
 // @match        https://brzoglas.vanado.hr/*
 // @grant        GM_getValue
@@ -37,7 +37,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.2';
+  const VERSION = '1.2.3';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: Violentmonkey izbornik ->
@@ -50,6 +50,13 @@
     idleSeconds: 20,              // odjava nakon toliko sekundi bez dodira
     doneSeconds: 4,               // odjava toliko sekundi nakon početka/kraja rada
   };
+
+  // Središnji popis radnika s jednostavnim prikazom, isti za sve tablete.
+  // Datoteka je javna, pa ovdje nisu imena nego SHA-256 otisci imena
+  // (mala slova, bez kvačica). Dodatni radnici mogu se upisati u postavkama tableta.
+  const CENTRAL_WORKERS = [
+    'cc72b231d0a6fba180739fe68a7c711fd0ad3967f60f2b5854f7784daca49088', // testni račun
+  ];
 
   const SEL = {
     userName: 'header.mud-appbar p.mud-typography-body1',
@@ -127,11 +134,27 @@
     const u = currentUserInfo();
     return u.fullName || u.username;
   }
+  const hashCache = {};
+  function hashOf(text) { // vraća otisak ako je već izračunat, inače ga računa u pozadini
+    const key = norm(text);
+    if (!key) return '';
+    if (key in hashCache) return hashCache[key];
+    hashCache[key] = '';
+    try {
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)).then((buf) => {
+        hashCache[key] = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+        lastKey = ''; // ponovno iscrtaj
+      }).catch(() => {});
+    } catch (e) { /* bez otisaka: vrijedi samo popis s tableta */ }
+    return '';
+  }
   function isSimpleUser(name) {
     if (!name) return false;
     if (config.allWorkers) return true;
     const { fullName, username } = currentUserInfo();
-    return config.workers.some((w) => norm(w) === norm(fullName) || (username && norm(w) === norm(username)));
+    if (config.workers.some((w) => norm(w) === norm(fullName) || (username && norm(w) === norm(username)))) return true;
+    const h1 = hashOf(fullName), h2 = hashOf(username);
+    return CENTRAL_WORKERS.some((h) => h === h1 || h === h2);
   }
 
   function page() {
@@ -509,7 +532,7 @@
     settingsOpen = true;
     const me = currentUserInfo();
     // prvo postavljanje: ponudi trenutno prijavljenog korisnika
-    const initial = config.workers.length || configured ? config.workers : [me.fullName || me.username].filter(Boolean);
+    const initial = config.workers.length || configured || CENTRAL_WORKERS.length ? config.workers : [me.fullName || me.username].filter(Boolean);
     const ta = el('textarea', { class: 'pj-set-ta', value: initial.join('\n'), placeholder: 'Ime Prezime ili korisničko ime, jedno po retku' });
     const all = el('input', { type: 'checkbox', checked: config.allWorkers });
     const fs = el('input', { type: 'checkbox', checked: config.fullscreen });
@@ -531,7 +554,7 @@
     cancel.addEventListener('click', close);
     const panel = el('div', { id: 'pj-settings' }, el('div', { class: 'pj-set-box' },
       el('h2', {}, 'Brzoglas, jednostavna prijava: postavke (v' + VERSION + ')'),
-      el('p', {}, 'Radnici koji dobivaju jednostavni prikaz, jedan po retku. Može puno ime ili korisničko ime.'),
+      el('p', {}, 'Dodatni radnici s jednostavnim prikazom na ovom tabletu, jedan po retku (puno ime ili korisničko ime). Središnji popis radnika stiže s ažuriranjem skripte.'),
       who.fullName ? el('p', { class: 'pj-set-hint' }, 'Trenutno prijavljen: ' + who.fullName + (who.username ? ' (' + who.username + ')' : '')) : null,
       ta,
       el('label', {}, all, ' Jednostavni prikaz za sve korisnike'),
@@ -554,7 +577,7 @@
     actions = new Map();
     if (!on) {
       if (fullView && isSimpleUser(user)) r.replaceChildren(btn('pj-back', 'Jednostavni prikaz', () => { fullView = false; lastTouch = Date.now(); render(); }));
-      else if (user && !configured && page() !== 'other') r.replaceChildren(btn('pj-setup', 'Jednostavni prikaz još nije postavljen. Dodirni za postavke.', openSettings)); // prvo pokretanje
+      else if (user && !configured && !CENTRAL_WORKERS.length && page() !== 'other') r.replaceChildren(btn('pj-setup', 'Jednostavni prikaz još nije postavljen. Dodirni za postavke.', openSettings)); // prvo pokretanje
       else r.replaceChildren('');
       return;
     }
@@ -571,7 +594,7 @@
   function stateKey() {
     const tiles = readTiles().map((t) => t.started + t.startedAt + t.name).join(',');
     return [location.pathname, currentUser(), readOrders().map((o) => o.number).join(','), $(SEL.currentPage)?.textContent,
-      tiles, busy, fullView, configured, JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
+      tiles, busy, fullView, configured, isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
   }
 
   function tick() {
