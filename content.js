@@ -13,7 +13,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.4';
+  const VERSION = '1.2.5';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
