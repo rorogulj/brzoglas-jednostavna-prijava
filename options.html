@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brzoglas – postavke</title>
+<style>
+  body { font-family: Roboto, Arial, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 22px; }
+  textarea { width: 100%; min-height: 220px; font-size: 18px; padding: 10px; box-sizing: border-box; }
+  label { display: block; margin: 16px 0; font-size: 18px; }
+  button { font-size: 20px; padding: 12px 24px; background: #2b62d9; color: #fff; border: 0; border-radius: 8px; }
+  .hint { color: #666; font-size: 15px; }
+  #saved { color: #1b9e4b; margin-left: 12px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>Jednostavna prijava rada – postavke</h1>
+  <p class="hint">Upiši imena radnika koji dobivaju jednostavni prikaz, jedno ime po retku, točno kako piše gore desno na stranici nakon prijave karticom (velika/mala slova i kvačice nisu bitni).</p>
+  <textarea id="workers" placeholder="Ime Prezime"></textarea>
+  <label><input type="checkbox" id="all"> Jednostavni prikaz za <b>sve</b> korisnike</label>
+  <label><input type="checkbox" id="fs"> Preko cijelog zaslona (uključi se na prvi dodir)</label>
+  <label>Odjava nakon <input type="number" id="idle" min="5" max="600" style="width:5em;font-size:18px"> sekundi bez dodira</label>
+  <button id="save">Spremi</button><span id="saved"></span>
+  <script src="options.js"></script>
+</body>
+</html>
