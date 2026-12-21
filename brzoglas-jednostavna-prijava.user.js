@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Brzoglas – jednostavna prijava rada
 // @namespace    brzoglas-jednostavna-prijava
-// @version      1.2.5
+// @version      1.3.0
 // @description  Pojednostavljeni zaslon za prijavu i odjavu rada na PAUK radnoj stanici, samo za odabrane radnike.
 // @match        https://brzoglas.vanado.hr/*
 // @grant        none
@@ -16,12 +16,12 @@
 (function () {
   const s = document.createElement('style');
   s.id = 'pj-css';
-  s.textContent = "/* Brzoglas – jednostavna prijava rada */\nhtml.pj-active body { overflow: hidden !important; }\n\n#pj-root .pj-screen {\n  position: fixed; inset: 0; z-index: 2147483000;\n  background: #ffffff; color: #1d1d1f;\n  font-family: Roboto, Helvetica, Arial, sans-serif;\n  display: flex; flex-direction: column; align-items: stretch;\n  padding: 20px 28px 28px; box-sizing: border-box; overflow-y: auto;\n}\n#pj-root button { font-family: inherit; cursor: pointer; border: 0; }\n\n#pj-root .pj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }\n#pj-root .pj-hello { font-size: 30px; }\n#pj-root .pj-top-right { display: flex; align-items: center; gap: 12px; }\n#pj-root .pj-logout { background: #fff; color: #d93025; border: 3px solid #d93025 !important; font-size: 22px; font-weight: 700; padding: 14px 26px; border-radius: 14px; }\n#pj-root .pj-logout:active { background: #fde8e6; }\n#pj-root .pj-link { background: none; color: #4a4a68; font-size: 18px; text-decoration: underline; padding: 10px; }\n#pj-root .pj-mt { margin-top: 24px; align-self: center; font-size: 22px; }\n#pj-root .pj-h { font-size: 28px; font-weight: 500; margin: 10px 0 18px; }\n\n#pj-root .pj-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n#pj-root .pj-order {\n  background: #2b62d9; color: #fff; text-align: left; border-radius: 18px;\n  padding: 28px 26px; min-height: 150px; box-shadow: 0 4px 12px rgba(0,0,0,.15);\n  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;\n}\n#pj-root .pj-order:active { transform: scale(.98); background: #1f4fb8; }\n#pj-root .pj-order-title { font-size: 32px; font-weight: 700; line-height: 1.15; text-transform: uppercase; }\n#pj-root .pj-order-meta { font-size: 18px; opacity: .85; margin-top: 12px; }\n#pj-root .pj-job { background: #f4f5f7; border-radius: 18px; padding: 24px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }\n#pj-root .pj-job .pj-order-meta { color: #555; opacity: 1; }\n\n#pj-root .pj-status { font-size: 34px; text-align: center; margin: 20px 0 28px; color: #555; }\n#pj-root .pj-status.pj-green { color: #1b7f3a; }\n#pj-root .pj-btn { font-size: 34px; font-weight: 700; border-radius: 18px; padding: 34px 20px; color: #fff; flex: 1; }\n#pj-root .pj-wide { width: 100%; flex: none; }\n#pj-root .pj-red { background: #d93025; }\n#pj-root .pj-green-btn { background: #1b9e4b; }\n#pj-root .pj-grey { background: #8a8a99; flex: 0 0 30%; }\n#pj-root .pj-btn:active { filter: brightness(.9); }\n#pj-root .pj-row { display: flex; gap: 18px; margin-top: 26px; }\n\n#pj-root .pj-qty { display: flex; align-items: center; justify-content: center; gap: 30px; }\n#pj-root .pj-qbtn { width: 130px; height: 130px; border-radius: 50%; background: #2b2b3a; color: #fff; font-size: 70px; line-height: 1; }\n#pj-root .pj-qval { font-size: 90px; font-weight: 700; min-width: 180px; text-align: center; }\n\n#pj-root .pj-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }\n#pj-root .pj-big { font-size: 32px; }\n#pj-root .pj-spinner { width: 80px; height: 80px; border: 10px solid #ccd; border-top-color: #2b62d9; border-radius: 50%; animation: pj-spin 1s linear infinite; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n#pj-root .pj-flash {\n  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);\n  background: #333; color: #fff; font-size: 30px; font-weight: 700;\n  padding: 22px 36px; border-radius: 16px; max-width: 90vw; text-align: center;\n}\n#pj-root .pj-flash-ok { background: #1b9e4b; }\n#pj-root .pj-flash-err { background: #d93025; font-size: 24px; }\n\n#pj-root .pj-back {\n  position: fixed; right: 16px; bottom: 16px; z-index: 2147483000;\n  background: #2b62d9; color: #fff; font-size: 18px; font-weight: 700;\n  padding: 14px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.25);\n}\n\n/* v1.0 */\n#pj-root .pj-blue { background: #2b62d9; }\n#pj-root .pj-row-wide { width: 100%; max-width: 900px; }\n#pj-root .pj-pageno { align-self: center; font-size: 22px; color: #555; flex: 0 0 auto; }\n#pj-root .pj-done { background: #1b9e4b; color: #fff; margin: -20px -28px 0; padding: 28px; }\n#pj-root .pj-done + .pj-foot { background: #1b9e4b; margin: 0 -28px -28px; padding: 0 28px 28px; }\n#pj-root .pj-check { font-size: 160px; line-height: 1; font-weight: 700; }\n#pj-root .pj-done-text { font-size: 56px; font-weight: 800; text-align: center; }\n#pj-root .pj-err-title { font-size: 48px; font-weight: 800; color: #d93025; }\n#pj-root .pj-center .pj-big { text-align: center; }\n#pj-root .pj-foot { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }\n#pj-root .pj-count { font-size: 24px; font-weight: 700; color: #d93025; }\n#pj-root .pj-ver { margin-left: auto; font-size: 13px; color: #999; }\n#pj-root .pj-note { font-size: 24px; font-weight: 600; color: #b3261e; margin: -6px 0 18px; }\n#pj-root .pj-gap { margin-top: 18px; }\n\n/* postavke */\n#pj-settings { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: Roboto, Helvetica, Arial, sans-serif; }\n#pj-settings .pj-set-box { background: #fff; color: #1d1d1f; border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; }\n#pj-settings h2 { font-size: 22px; margin: 0 0 10px; }\n#pj-settings p { font-size: 16px; margin: 0 0 10px; }\n#pj-settings .pj-set-hint { color: #555; }\n#pj-settings .pj-set-ta { width: 100%; min-height: 180px; font-size: 18px; padding: 10px; box-sizing: border-box; }\n#pj-settings label { display: block; font-size: 18px; margin: 14px 0; }\n#pj-settings input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }\n#pj-settings .pj-set-num { width: 5em; font-size: 18px; padding: 4px; }\n#pj-settings .pj-set-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }\n#pj-settings button { font-size: 20px; font-weight: 700; padding: 14px 26px; border-radius: 12px; border: 0; cursor: pointer; }\n#pj-settings .pj-set-save { background: #2b62d9; color: #fff; }\n#pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }\n\n#pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }\n";
+  s.textContent = "/* Brzoglas – jednostavna prijava rada */\nhtml.pj-active body { overflow: hidden !important; }\n\n#pj-root .pj-screen {\n  position: fixed; inset: 0; z-index: 2147483000;\n  background: #ffffff; color: #1d1d1f;\n  font-family: Roboto, Helvetica, Arial, sans-serif;\n  display: flex; flex-direction: column; align-items: stretch;\n  padding: 20px 28px 28px; box-sizing: border-box; overflow-y: auto;\n}\n#pj-root button { font-family: inherit; cursor: pointer; border: 0; }\n\n#pj-root .pj-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }\n#pj-root .pj-hello { font-size: 30px; }\n#pj-root .pj-top-right { display: flex; align-items: center; gap: 12px; }\n#pj-root .pj-logout { background: #fff; color: #d93025; border: 3px solid #d93025 !important; font-size: 22px; font-weight: 700; padding: 14px 26px; border-radius: 14px; }\n#pj-root .pj-logout:active { background: #fde8e6; }\n#pj-root .pj-link { background: none; color: #4a4a68; font-size: 18px; text-decoration: underline; padding: 10px; }\n#pj-root .pj-mt { margin-top: 24px; align-self: center; font-size: 22px; }\n#pj-root .pj-h { font-size: 28px; font-weight: 500; margin: 10px 0 18px; }\n\n#pj-root .pj-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }\n#pj-root .pj-order {\n  background: #2b62d9; color: #fff; text-align: left; border-radius: 18px;\n  padding: 28px 26px; min-height: 150px; box-shadow: 0 4px 12px rgba(0,0,0,.15);\n  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;\n}\n#pj-root .pj-order:active { transform: scale(.98); background: #1f4fb8; }\n#pj-root .pj-order-title { font-size: 32px; font-weight: 700; line-height: 1.15; text-transform: uppercase; }\n#pj-root .pj-order-meta { font-size: 18px; opacity: .85; margin-top: 12px; }\n#pj-root .pj-job { background: #f4f5f7; border-radius: 18px; padding: 24px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }\n#pj-root .pj-job .pj-order-meta { color: #555; opacity: 1; }\n\n#pj-root .pj-status { font-size: 34px; text-align: center; margin: 20px 0 28px; color: #555; }\n#pj-root .pj-status.pj-green { color: #1b7f3a; }\n#pj-root .pj-btn { font-size: 34px; font-weight: 700; border-radius: 18px; padding: 34px 20px; color: #fff; flex: 1; }\n#pj-root .pj-wide { width: 100%; flex: none; }\n#pj-root .pj-red { background: #d93025; }\n#pj-root .pj-green-btn { background: #1b9e4b; }\n#pj-root .pj-grey { background: #8a8a99; flex: 0 0 30%; }\n#pj-root .pj-btn:active { filter: brightness(.9); }\n#pj-root .pj-row { display: flex; gap: 18px; margin-top: 26px; }\n\n#pj-root .pj-qty { display: flex; align-items: center; justify-content: center; gap: 30px; }\n#pj-root .pj-qbtn { width: 130px; height: 130px; border-radius: 50%; background: #2b2b3a; color: #fff; font-size: 70px; line-height: 1; }\n#pj-root .pj-qval { font-size: 90px; font-weight: 700; min-width: 180px; text-align: center; }\n\n#pj-root .pj-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }\n#pj-root .pj-big { font-size: 32px; }\n#pj-root .pj-spinner { width: 80px; height: 80px; border: 10px solid #ccd; border-top-color: #2b62d9; border-radius: 50%; animation: pj-spin 1s linear infinite; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n#pj-root .pj-flash {\n  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);\n  background: #333; color: #fff; font-size: 30px; font-weight: 700;\n  padding: 22px 36px; border-radius: 16px; max-width: 90vw; text-align: center;\n}\n#pj-root .pj-flash-ok { background: #1b9e4b; }\n#pj-root .pj-flash-err { background: #d93025; font-size: 24px; }\n\n#pj-root .pj-back {\n  position: fixed; right: 16px; bottom: 16px; z-index: 2147483000;\n  background: #2b62d9; color: #fff; font-size: 18px; font-weight: 700;\n  padding: 14px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.25);\n}\n\n/* v1.0 */\n#pj-root .pj-blue { background: #2b62d9; }\n#pj-root .pj-row-wide { width: 100%; max-width: 900px; }\n#pj-root .pj-pageno { align-self: center; font-size: 22px; color: #555; flex: 0 0 auto; }\n#pj-root .pj-done { background: #1b9e4b; color: #fff; margin: -20px -28px 0; padding: 28px; }\n#pj-root .pj-done + .pj-foot { background: #1b9e4b; margin: 0 -28px -28px; padding: 0 28px 28px; }\n#pj-root .pj-check { font-size: 160px; line-height: 1; font-weight: 700; }\n#pj-root .pj-done-text { font-size: 56px; font-weight: 800; text-align: center; }\n#pj-root .pj-err-title { font-size: 48px; font-weight: 800; color: #d93025; }\n#pj-root .pj-center .pj-big { text-align: center; }\n#pj-root .pj-foot { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }\n#pj-root .pj-count { font-size: 24px; font-weight: 700; color: #d93025; }\n#pj-root .pj-ver { margin-left: auto; font-size: 13px; color: #999; }\n#pj-root .pj-note { font-size: 24px; font-weight: 600; color: #b3261e; margin: -6px 0 18px; }\n#pj-root .pj-gap { margin-top: 18px; }\n\n/* postavke */\n#pj-settings { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: Roboto, Helvetica, Arial, sans-serif; }\n#pj-settings .pj-set-box { background: #fff; color: #1d1d1f; border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; }\n#pj-settings h2 { font-size: 22px; margin: 0 0 10px; }\n#pj-settings p { font-size: 16px; margin: 0 0 10px; }\n#pj-settings .pj-set-hint { color: #555; }\n#pj-settings .pj-set-ta { width: 100%; min-height: 180px; font-size: 18px; padding: 10px; box-sizing: border-box; }\n#pj-settings label { display: block; font-size: 18px; margin: 14px 0; }\n#pj-settings input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; }\n#pj-settings .pj-set-num { width: 5em; font-size: 18px; padding: 4px; }\n#pj-settings .pj-set-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }\n#pj-settings button { font-size: 20px; font-weight: 700; padding: 14px 26px; border-radius: 12px; border: 0; cursor: pointer; }\n#pj-settings .pj-set-save { background: #2b62d9; color: #fff; }\n#pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }\n\n#pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }\n\n/* prijava karticom */\nhtml.pj-login-active body { overflow: hidden !important; }\n#pj-root .pj-login .pj-card { width: 260px; height: 165px; border-radius: 20px; background: #2b62d9; position: relative; box-shadow: 0 10px 30px rgba(43,98,217,.35); margin-bottom: 20px; }\n#pj-root .pj-login .pj-card-chip { position: absolute; left: 28px; top: 58px; width: 56px; height: 44px; border-radius: 8px; background: #ffd666; }\n#pj-root .pj-login .pj-card-waves { position: absolute; right: 26px; top: 44px; color: #fff; font-size: 56px; font-weight: 700; letter-spacing: -6px; }\n#pj-root .pj-login-title { font-size: 64px; font-weight: 800; text-align: center; line-height: 1.05; }\n#pj-root .pj-login-msg { margin-top: 18px; font-size: 26px; font-weight: 700; color: #d93025; text-align: center; }\n#pj-root .pj-login-manual { background: #e3e3e8; color: #1d1d1f; font-size: 20px; font-weight: 600; padding: 16px 24px; border-radius: 12px; }\n";
   document.head.appendChild(s);
 })();
 
 /*
- * Brzoglas – jednostavna prijava rada (v1.2)
+ * Brzoglas – jednostavna prijava rada (v1.3)
  * Prikazuje pojednostavljeni zaslon preko PAUK radne stanice (brzoglas.vanado.hr)
  * samo za radnike s popisa. Ostali korisnici vide originalnu stranicu.
  *
@@ -35,7 +35,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.5';
+  const VERSION = '1.3.0';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -45,6 +45,7 @@
     workers: [],                  // puno ime ili korisničko ime (npr. 'iprezime')
     allWorkers: false,            // true = jednostavni prikaz za sve
     fullscreen: true,             // na prvi dodir prebaci stranicu preko cijelog zaslona
+    simpleLogin: true,            // jednostavna stranica za prijavu ("Prisloni karticu")
     idleSeconds: 20,              // odjava nakon toliko sekundi bez dodira
     doneSeconds: 4,               // odjava toliko sekundi nakon početka/kraja rada
   };
@@ -99,7 +100,7 @@
     configured = Array.isArray(c.workers) || typeof c.allWorkers === 'boolean';
     const out = { ...DEFAULT_CONFIG };
     if (Array.isArray(c.workers)) out.workers = c.workers;
-    for (const k of ['allWorkers', 'fullscreen']) if (typeof c[k] === 'boolean') out[k] = c[k];
+    for (const k of ['allWorkers', 'fullscreen', 'simpleLogin']) if (typeof c[k] === 'boolean') out[k] = c[k];
     for (const k of ['idleSeconds', 'doneSeconds']) if (Number(c[k]) > 0) out[k] = Number(c[k]);
     return out;
   }
@@ -113,6 +114,8 @@
   let lastUser = '';
   let lastKey = '';
   let settingsOpen = false;
+  let loginManual = false; // na stranici za prijavu zatražena obična prijava lozinkom
+  let loginManualAt = 0;
 
   // ---------------- Čitanje stanja stranice ----------------
   // Ime prijavljenog korisnika. Na uskom ekranu (tablet) stranica ime ne prikazuje,
@@ -534,6 +537,7 @@
     const ta = el('textarea', { class: 'pj-set-ta', value: initial.join('\n'), placeholder: 'Ime Prezime ili korisničko ime, jedno po retku' });
     const all = el('input', { type: 'checkbox', checked: config.allWorkers });
     const fs = el('input', { type: 'checkbox', checked: config.fullscreen });
+    const sl = el('input', { type: 'checkbox', checked: config.simpleLogin });
     const idle = el('input', { type: 'number', min: '5', max: '600', value: String(config.idleSeconds), class: 'pj-set-num' });
     const who = currentUserInfo();
     const close = () => { settingsOpen = false; panel.remove(); lastTouch = Date.now(); lastKey = ''; if (location.hash === '#pj-postavke') history.replaceState(null, '', location.pathname + location.search); };
@@ -542,7 +546,7 @@
     save.addEventListener('click', async () => {
       const c = {
         workers: ta.value.split('\n').map((x) => x.trim()).filter(Boolean),
-        allWorkers: all.checked, fullscreen: fs.checked,
+        allWorkers: all.checked, fullscreen: fs.checked, simpleLogin: sl.checked,
         idleSeconds: Math.max(5, Number(idle.value) || DEFAULT_CONFIG.idleSeconds),
         doneSeconds: config.doneSeconds,
       };
@@ -557,22 +561,72 @@
       ta,
       el('label', {}, all, ' Jednostavni prikaz za sve korisnike'),
       el('label', {}, fs, ' Preko cijelog zaslona'),
+      el('label', {}, sl, ' Jednostavna stranica za prijavu („Prisloni karticu“)'),
       el('label', {}, 'Odjava nakon ', idle, ' sekundi bez dodira'),
       el('div', { class: 'pj-set-row' }, cancel, save)));
     document.body.appendChild(panel);
+  }
+
+  // ---------------- Stranica za prijavu ----------------
+  // Čitač kartice radi kao tipkovnica i stranica ga sama prepoznaje gdje god bio
+  // fokus, pa je dovoljno prikazati "Prisloni karticu" i maknuti fokus s polja
+  // (tada ne iskače zaslonska tipkovnica).
+  function loginForm() {
+    return /\/login\/?$/.test(location.pathname) ? $('.login-form') : null;
+  }
+  function loginMessage() { // poruka stranice, npr. kod pogrešne kartice
+    return $$('.mud-snackbar').map((x) => x.innerText.trim()).filter(Boolean).join(' ');
+  }
+  function simpleLoginOn() {
+    return config.simpleLogin && !currentUser() && !!loginForm() && !loginManual && !settingsOpen;
+  }
+  function keepKeyboardAway() {
+    const form = loginForm();
+    if (!form) return;
+    for (const i of $$('input', form)) if (i.getAttribute('inputmode') !== 'none') i.setAttribute('inputmode', 'none');
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && form.contains(a)) a.blur();
+  }
+  function showManualLogin(on) {
+    loginManual = on; loginManualAt = Date.now(); lastTouch = Date.now();
+    const form = loginForm();
+    if (form && on) {
+      for (const i of $$('input', form)) i.setAttribute('inputmode', 'text');
+      $('#username', form)?.focus();
+    }
+    render();
+  }
+  function loginView() {
+    const msg = loginMessage();
+    return el('div', { class: 'pj-screen pj-login' },
+      el('div', { class: 'pj-center' },
+        el('div', { class: 'pj-card' }, el('div', { class: 'pj-card-chip' }), el('div', { class: 'pj-card-waves' }, ')))')),
+        el('div', { class: 'pj-login-title' }, 'PRISLONI KARTICU'),
+        el('div', { class: 'pj-big' }, 'za prijavu'),
+        msg ? el('div', { class: 'pj-login-msg' }, msg) : null),
+      el('div', { class: 'pj-foot' },
+        btn('pj-login-manual', 'Prijava lozinkom', () => showManualLogin(true)),
+        el('span', { class: 'pj-ver' }, 'v' + VERSION)));
   }
 
   function render() {
     const user = currentUser();
     if (user !== lastUser) { // novi radnik ili odjava: uvijek od početka
       const loggedIn = !!user && !lastUser;
-      lastUser = user; fullView = false; mode = null; logoutAt = 0; lastTouch = Date.now();
+      lastUser = user; fullView = false; mode = null; logoutAt = 0; lastTouch = Date.now(); loginManual = false;
       if (loggedIn && isSimpleUser(user)) setTimeout(resumeRemembered, 0);
     }
     const on = !fullView && isSimpleUser(user) && page() !== 'other';
     document.documentElement.classList.toggle('pj-active', on);
     const r = ensureRoot();
     actions = new Map();
+    const login = simpleLoginOn();
+    document.documentElement.classList.toggle('pj-login-active', login);
+    if (login) { keepKeyboardAway(); r.replaceChildren(loginView()); return; }
+    if (!user && loginForm() && loginManual && config.simpleLogin) {
+      r.replaceChildren(btn('pj-back', '← Prijava karticom', () => showManualLogin(false)));
+      return;
+    }
     if (!on) {
       if (fullView && isSimpleUser(user)) r.replaceChildren(btn('pj-back', 'Jednostavni prikaz', () => { fullView = false; lastTouch = Date.now(); render(); }));
       else if (user && !configured && !CENTRAL_WORKERS.length && page() !== 'other') r.replaceChildren(btn('pj-setup', 'Jednostavni prikaz još nije postavljen. Dodirni za postavke.', openSettings)); // prvo pokretanje
@@ -592,12 +646,15 @@
   function stateKey() {
     const tiles = readTiles().map((t) => t.started + t.startedAt + t.name).join(',');
     return [location.pathname, currentUser(), readOrders().map((o) => o.number).join(','), $(SEL.currentPage)?.textContent,
-      tiles, busy, fullView, configured, isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
+      tiles, busy, fullView, configured, simpleLoginOn(), loginManual, loginForm() ? loginMessage() : '', isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
   }
 
   function tick() {
     if (location.hash === '#pj-postavke') openSettings();
     if (busy || settingsOpen) return;
+    if (simpleLoginOn()) keepKeyboardAway();
+    // obična prijava se nakon minute bez dodira vraća na "Prisloni karticu"
+    if (loginManual && Date.now() - Math.max(lastTouch, loginManualAt) > 60000) { loginManual = false; lastKey = ''; }
     const user = currentUser();
     const simple = !fullView && isSimpleUser(user) && page() !== 'other';
     if (simple) {
@@ -612,7 +669,7 @@
   // pa se uključuje na prvi dodir (i ponovno nakon izlaska).
   function enterFullscreen() {
     if (!config.fullscreen || document.fullscreenElement) return;
-    if (!document.documentElement.classList.contains('pj-active')) return; // samo u jednostavnom prikazu
+    if (!/pj-(login-)?active/.test(document.documentElement.className)) return; // samo u jednostavnom prikazu
     const de = document.documentElement;
     const req = de.requestFullscreen || de.webkitRequestFullscreen;
     if (req) {

@@ -1,5 +1,5 @@
 /*
- * Brzoglas – jednostavna prijava rada (v1.2)
+ * Brzoglas – jednostavna prijava rada (v1.3)
  * Prikazuje pojednostavljeni zaslon preko PAUK radne stanice (brzoglas.vanado.hr)
  * samo za radnike s popisa. Ostali korisnici vide originalnu stranicu.
  *
@@ -13,7 +13,7 @@
   if (window.__pjLoaded) return;
   window.__pjLoaded = true;
 
-  const VERSION = '1.2.5';
+  const VERSION = '1.3.0';
 
   // ---------------- Postavke ----------------
   // Postavke se NE uređuju ovdje, nego na tabletu: dodavanjem #pj-postavke
@@ -23,6 +23,7 @@
     workers: [],                  // puno ime ili korisničko ime (npr. 'iprezime')
     allWorkers: false,            // true = jednostavni prikaz za sve
     fullscreen: true,             // na prvi dodir prebaci stranicu preko cijelog zaslona
+    simpleLogin: true,            // jednostavna stranica za prijavu ("Prisloni karticu")
     idleSeconds: 20,              // odjava nakon toliko sekundi bez dodira
     doneSeconds: 4,               // odjava toliko sekundi nakon početka/kraja rada
   };
@@ -77,7 +78,7 @@
     configured = Array.isArray(c.workers) || typeof c.allWorkers === 'boolean';
     const out = { ...DEFAULT_CONFIG };
     if (Array.isArray(c.workers)) out.workers = c.workers;
-    for (const k of ['allWorkers', 'fullscreen']) if (typeof c[k] === 'boolean') out[k] = c[k];
+    for (const k of ['allWorkers', 'fullscreen', 'simpleLogin']) if (typeof c[k] === 'boolean') out[k] = c[k];
     for (const k of ['idleSeconds', 'doneSeconds']) if (Number(c[k]) > 0) out[k] = Number(c[k]);
     return out;
   }
@@ -91,6 +92,8 @@
   let lastUser = '';
   let lastKey = '';
   let settingsOpen = false;
+  let loginManual = false; // na stranici za prijavu zatražena obična prijava lozinkom
+  let loginManualAt = 0;
 
   // ---------------- Čitanje stanja stranice ----------------
   // Ime prijavljenog korisnika. Na uskom ekranu (tablet) stranica ime ne prikazuje,
@@ -512,6 +515,7 @@
     const ta = el('textarea', { class: 'pj-set-ta', value: initial.join('\n'), placeholder: 'Ime Prezime ili korisničko ime, jedno po retku' });
     const all = el('input', { type: 'checkbox', checked: config.allWorkers });
     const fs = el('input', { type: 'checkbox', checked: config.fullscreen });
+    const sl = el('input', { type: 'checkbox', checked: config.simpleLogin });
     const idle = el('input', { type: 'number', min: '5', max: '600', value: String(config.idleSeconds), class: 'pj-set-num' });
     const who = currentUserInfo();
     const close = () => { settingsOpen = false; panel.remove(); lastTouch = Date.now(); lastKey = ''; if (location.hash === '#pj-postavke') history.replaceState(null, '', location.pathname + location.search); };
@@ -520,7 +524,7 @@
     save.addEventListener('click', async () => {
       const c = {
         workers: ta.value.split('\n').map((x) => x.trim()).filter(Boolean),
-        allWorkers: all.checked, fullscreen: fs.checked,
+        allWorkers: all.checked, fullscreen: fs.checked, simpleLogin: sl.checked,
         idleSeconds: Math.max(5, Number(idle.value) || DEFAULT_CONFIG.idleSeconds),
         doneSeconds: config.doneSeconds,
       };
@@ -535,22 +539,72 @@
       ta,
       el('label', {}, all, ' Jednostavni prikaz za sve korisnike'),
       el('label', {}, fs, ' Preko cijelog zaslona'),
+      el('label', {}, sl, ' Jednostavna stranica za prijavu („Prisloni karticu“)'),
       el('label', {}, 'Odjava nakon ', idle, ' sekundi bez dodira'),
       el('div', { class: 'pj-set-row' }, cancel, save)));
     document.body.appendChild(panel);
+  }
+
+  // ---------------- Stranica za prijavu ----------------
+  // Čitač kartice radi kao tipkovnica i stranica ga sama prepoznaje gdje god bio
+  // fokus, pa je dovoljno prikazati "Prisloni karticu" i maknuti fokus s polja
+  // (tada ne iskače zaslonska tipkovnica).
+  function loginForm() {
+    return /\/login\/?$/.test(location.pathname) ? $('.login-form') : null;
+  }
+  function loginMessage() { // poruka stranice, npr. kod pogrešne kartice
+    return $$('.mud-snackbar').map((x) => x.innerText.trim()).filter(Boolean).join(' ');
+  }
+  function simpleLoginOn() {
+    return config.simpleLogin && !currentUser() && !!loginForm() && !loginManual && !settingsOpen;
+  }
+  function keepKeyboardAway() {
+    const form = loginForm();
+    if (!form) return;
+    for (const i of $$('input', form)) if (i.getAttribute('inputmode') !== 'none') i.setAttribute('inputmode', 'none');
+    const a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && form.contains(a)) a.blur();
+  }
+  function showManualLogin(on) {
+    loginManual = on; loginManualAt = Date.now(); lastTouch = Date.now();
+    const form = loginForm();
+    if (form && on) {
+      for (const i of $$('input', form)) i.setAttribute('inputmode', 'text');
+      $('#username', form)?.focus();
+    }
+    render();
+  }
+  function loginView() {
+    const msg = loginMessage();
+    return el('div', { class: 'pj-screen pj-login' },
+      el('div', { class: 'pj-center' },
+        el('div', { class: 'pj-card' }, el('div', { class: 'pj-card-chip' }), el('div', { class: 'pj-card-waves' }, ')))')),
+        el('div', { class: 'pj-login-title' }, 'PRISLONI KARTICU'),
+        el('div', { class: 'pj-big' }, 'za prijavu'),
+        msg ? el('div', { class: 'pj-login-msg' }, msg) : null),
+      el('div', { class: 'pj-foot' },
+        btn('pj-login-manual', 'Prijava lozinkom', () => showManualLogin(true)),
+        el('span', { class: 'pj-ver' }, 'v' + VERSION)));
   }
 
   function render() {
     const user = currentUser();
     if (user !== lastUser) { // novi radnik ili odjava: uvijek od početka
       const loggedIn = !!user && !lastUser;
-      lastUser = user; fullView = false; mode = null; logoutAt = 0; lastTouch = Date.now();
+      lastUser = user; fullView = false; mode = null; logoutAt = 0; lastTouch = Date.now(); loginManual = false;
       if (loggedIn && isSimpleUser(user)) setTimeout(resumeRemembered, 0);
     }
     const on = !fullView && isSimpleUser(user) && page() !== 'other';
     document.documentElement.classList.toggle('pj-active', on);
     const r = ensureRoot();
     actions = new Map();
+    const login = simpleLoginOn();
+    document.documentElement.classList.toggle('pj-login-active', login);
+    if (login) { keepKeyboardAway(); r.replaceChildren(loginView()); return; }
+    if (!user && loginForm() && loginManual && config.simpleLogin) {
+      r.replaceChildren(btn('pj-back', '← Prijava karticom', () => showManualLogin(false)));
+      return;
+    }
     if (!on) {
       if (fullView && isSimpleUser(user)) r.replaceChildren(btn('pj-back', 'Jednostavni prikaz', () => { fullView = false; lastTouch = Date.now(); render(); }));
       else if (user && !configured && !CENTRAL_WORKERS.length && page() !== 'other') r.replaceChildren(btn('pj-setup', 'Jednostavni prikaz još nije postavljen. Dodirni za postavke.', openSettings)); // prvo pokretanje
@@ -570,12 +624,15 @@
   function stateKey() {
     const tiles = readTiles().map((t) => t.started + t.startedAt + t.name).join(',');
     return [location.pathname, currentUser(), readOrders().map((o) => o.number).join(','), $(SEL.currentPage)?.textContent,
-      tiles, busy, fullView, configured, isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
+      tiles, busy, fullView, configured, simpleLoginOn(), loginManual, loginForm() ? loginMessage() : '', isSimpleUser(currentUser()), JSON.stringify(mode), Math.min(11, idleLeft()), Math.ceil((logoutAt - Date.now()) / 1000)].join('|');
   }
 
   function tick() {
     if (location.hash === '#pj-postavke') openSettings();
     if (busy || settingsOpen) return;
+    if (simpleLoginOn()) keepKeyboardAway();
+    // obična prijava se nakon minute bez dodira vraća na "Prisloni karticu"
+    if (loginManual && Date.now() - Math.max(lastTouch, loginManualAt) > 60000) { loginManual = false; lastKey = ''; }
     const user = currentUser();
     const simple = !fullView && isSimpleUser(user) && page() !== 'other';
     if (simple) {
@@ -590,7 +647,7 @@
   // pa se uključuje na prvi dodir (i ponovno nakon izlaska).
   function enterFullscreen() {
     if (!config.fullscreen || document.fullscreenElement) return;
-    if (!document.documentElement.classList.contains('pj-active')) return; // samo u jednostavnom prikazu
+    if (!/pj-(login-)?active/.test(document.documentElement.className)) return; // samo u jednostavnom prikazu
     const de = document.documentElement;
     const req = de.requestFullscreen || de.webkitRequestFullscreen;
     if (req) {

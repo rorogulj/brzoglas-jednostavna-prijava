@@ -96,3 +96,12 @@ html.pj-active body { overflow: hidden !important; }
 #pj-settings .pj-set-cancel { background: #e3e3e8; color: #1d1d1f; }
 
 #pj-root .pj-setup { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 2147483000; background: #2b62d9; color: #fff; font-size: 20px; font-weight: 700; padding: 18px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+
+/* prijava karticom */
+html.pj-login-active body { overflow: hidden !important; }
+#pj-root .pj-login .pj-card { width: 260px; height: 165px; border-radius: 20px; background: #2b62d9; position: relative; box-shadow: 0 10px 30px rgba(43,98,217,.35); margin-bottom: 20px; }
+#pj-root .pj-login .pj-card-chip { position: absolute; left: 28px; top: 58px; width: 56px; height: 44px; border-radius: 8px; background: #ffd666; }
+#pj-root .pj-login .pj-card-waves { position: absolute; right: 26px; top: 44px; color: #fff; font-size: 56px; font-weight: 700; letter-spacing: -6px; }
+#pj-root .pj-login-title { font-size: 64px; font-weight: 800; text-align: center; line-height: 1.05; }
+#pj-root .pj-login-msg { margin-top: 18px; font-size: 26px; font-weight: 700; color: #d93025; text-align: center; }
+#pj-root .pj-login-manual { background: #e3e3e8; color: #1d1d1f; font-size: 20px; font-weight: 600; padding: 16px 24px; border-radius: 12px; }
